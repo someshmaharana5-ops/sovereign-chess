@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: sovereign-3d-chess
+    runtime: docker
+    plan: free
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: "4000"
+      - key: STOCKFISH_PATH
+        value: /usr/games/stockfish
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
