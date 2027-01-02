@@ -184,8 +184,12 @@ export interface PlayerAnalysisStats {
   best: number;
   excellent: number;
   good: number;
+  book: number;
+  forced: number;
   inaccuracy: number;
   mistake: number;
+  miss: number;
+  missed_win: number;
   blunder: number;
   sacrifices: number;
 }

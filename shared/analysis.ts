@@ -4,8 +4,12 @@ export type MoveClassification =
   | 'best'
   | 'excellent'
   | 'good'
+  | 'book'
+  | 'forced'
   | 'inaccuracy'
   | 'mistake'
+  | 'miss'
+  | 'missed_win'
   | 'blunder';
 
 export type SacrificeType =
@@ -20,7 +24,9 @@ export interface ClassificationMeta {
   label: string;
   symbol: string;
   color: string;
+  badgeBg: string;
   bgColor: string;
+  iconKind: 'brilliant' | 'blunder' | 'book' | 'forced' | 'miss' | 'missed_win' | 'inaccuracy' | 'mistake' | 'good' | 'excellent' | 'best' | 'great';
   description: string;
   soundEvent: 'brilliant' | 'great' | 'best' | 'blunder' | 'mistake' | null;
 }
@@ -30,8 +36,10 @@ export const CLASSIFICATION_META: Record<MoveClassification, ClassificationMeta>
     id: 'brilliant',
     label: 'Brilliant',
     symbol: '!!',
-    color: '#2dd4bf',
-    bgColor: 'rgba(45, 212, 191, 0.16)',
+    color: '#21b8a6',
+    badgeBg: '#1bada6',
+    bgColor: 'rgba(27, 173, 166, 0.16)',
+    iconKind: 'brilliant',
     description: 'An extraordinary, hard-to-find move or sound sacrifice that dominates the position.',
     soundEvent: 'brilliant',
   },
@@ -39,8 +47,10 @@ export const CLASSIFICATION_META: Record<MoveClassification, ClassificationMeta>
     id: 'great',
     label: 'Great',
     symbol: '!',
-    color: '#60a5fa',
-    bgColor: 'rgba(96, 165, 250, 0.16)',
+    color: '#6c94b8',
+    badgeBg: '#6c94b8',
+    bgColor: 'rgba(108, 148, 184, 0.18)',
+    iconKind: 'great',
     description: 'A decisive tactical or positional find that stood far above alternatives.',
     soundEvent: 'great',
   },
@@ -48,35 +58,65 @@ export const CLASSIFICATION_META: Record<MoveClassification, ClassificationMeta>
     id: 'best',
     label: 'Best',
     symbol: '★',
-    color: '#4ade80',
-    bgColor: 'rgba(74, 222, 128, 0.15)',
+    color: '#7db84f',
+    badgeBg: '#7db84f',
+    bgColor: 'rgba(125, 184, 79, 0.16)',
+    iconKind: 'best',
     description: 'The engine’s top recommended move.',
     soundEvent: 'best',
   },
   excellent: {
     id: 'excellent',
     label: 'Excellent',
-    symbol: '✓',
-    color: '#86efac',
-    bgColor: 'rgba(134, 239, 172, 0.12)',
+    symbol: '👍',
+    color: '#84b855',
+    badgeBg: '#84b855',
+    bgColor: 'rgba(132, 184, 85, 0.14)',
+    iconKind: 'excellent',
     description: 'Very strong play, virtually indistinguishable from the engine best.',
     soundEvent: null,
   },
   good: {
     id: 'good',
     label: 'Good',
-    symbol: '•',
-    color: '#a3b1c6',
-    bgColor: 'rgba(163, 177, 198, 0.12)',
+    symbol: '✓',
+    color: '#749263',
+    badgeBg: '#749263',
+    bgColor: 'rgba(116, 146, 99, 0.15)',
+    iconKind: 'good',
     description: 'A solid move that maintains a reasonable position.',
+    soundEvent: null,
+  },
+  book: {
+    id: 'book',
+    label: 'Book',
+    symbol: '📖',
+    color: '#c89f78',
+    badgeBg: '#c89f78',
+    bgColor: 'rgba(200, 159, 120, 0.16)',
+    iconKind: 'book',
+    description: 'An established opening theory move.',
+    soundEvent: null,
+  },
+  forced: {
+    id: 'forced',
+    label: 'Forced',
+    symbol: '→',
+    color: '#8ea486',
+    badgeBg: '#8ea486',
+    bgColor: 'rgba(142, 164, 134, 0.16)',
+    iconKind: 'forced',
+    description: 'The only legal move in this position.',
     soundEvent: null,
   },
   inaccuracy: {
     id: 'inaccuracy',
     label: 'Inaccuracy',
     symbol: '?!',
-    color: '#facc15',
-    bgColor: 'rgba(250, 204, 21, 0.14)',
+    color: '#f5c52b',
+    badgeBg: '#f5c52b',
+    bgColor: 'rgba(245, 197, 43, 0.16)',
+    iconKind: 'inaccuracy',
     description: 'A slightly imprecise move that concedes some advantage.',
     soundEvent: null,
   },
@@ -84,17 +124,43 @@ export const CLASSIFICATION_META: Record<MoveClassification, ClassificationMeta>
     id: 'mistake',
     label: 'Mistake',
     symbol: '?',
-    color: '#fb923c',
-    bgColor: 'rgba(251, 146, 60, 0.15)',
+    color: '#f9a354',
+    badgeBg: '#f9a354',
+    bgColor: 'rgba(249, 163, 84, 0.16)',
+    iconKind: 'mistake',
     description: 'A notable error that materially worsens the evaluation.',
+    soundEvent: 'mistake',
+  },
+  miss: {
+    id: 'miss',
+    label: 'Miss',
+    symbol: '✕',
+    color: '#f4786b',
+    badgeBg: '#f4786b',
+    bgColor: 'rgba(244, 120, 107, 0.16)',
+    iconKind: 'miss',
+    description: 'Missed a strong tactical opportunity that was available.',
+    soundEvent: 'mistake',
+  },
+  missed_win: {
+    id: 'missed_win',
+    label: 'Missed Win',
+    symbol: '—',
+    color: '#d4a017',
+    badgeBg: '#d4a017',
+    bgColor: 'rgba(212, 160, 23, 0.16)',
+    iconKind: 'missed_win',
+    description: 'A winning advantage or forced mate was available here.',
     soundEvent: 'mistake',
   },
   blunder: {
     id: 'blunder',
     label: 'Blunder',
     symbol: '??',
-    color: '#f87171',
-    bgColor: 'rgba(248, 113, 113, 0.18)',
+    color: '#ee3f2d',
+    badgeBg: '#ee3f2d',
+    bgColor: 'rgba(238, 63, 45, 0.18)',
+    iconKind: 'blunder',
     description: 'A severe oversight that loses significant advantage or invites mate.',
     soundEvent: 'blunder',
   },

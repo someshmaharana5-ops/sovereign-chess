@@ -58,8 +58,9 @@ export const SettingsPage: React.FC = () => {
             Preview Sound Effects
           </div>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
-            <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playMove()}>Move</button>
-            <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playCapture()}>Capture</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playMove()}>Wood Move</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playCapture()}>Wood Capture</button>
+            <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playCastle()}>Wood Castle</button>
             <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playBrilliant()}>Brilliant !!</button>
             <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playBlunder()}>Blunder ??</button>
             <button className="btn btn-secondary btn-sm" onClick={() => soundEngine.playSacrifice('knight_sacrifice')}>Knight Sac</button>

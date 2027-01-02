@@ -14,6 +14,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { ChessBoard3D } from '../components/chess3d/ChessBoard3D';
 import { AvatarBadge, RankBadge } from '../components/ui/Badges';
+import { MoveBadge } from '../components/ui/MoveBadge';
 import { formatClockMs, getTimeControl, TIME_CONTROLS } from '@shared/timeControls';
 import { CLASSIFICATION_META, PIECE_VALUES, SACRIFICE_META } from '@shared/analysis';
 import type { MoveRecord, PlayerColor, PrivateMoveEvaluation } from '@shared/types';
@@ -183,8 +184,10 @@ export const GamePage: React.FC = () => {
     setSelectedSq(null);
     setLegalSquares([]);
     setPendingPromotion(null);
+    clearPrivateEval();
 
     if (localMode) {
+      setLocalEval(null);
       const c = localChessRef.current;
       const fenBefore = c.fen();
       const mover = c.turn();
@@ -248,6 +251,9 @@ export const GamePage: React.FC = () => {
         })
           .then(({ evaluation }) => {
             setLocalEval(evaluation);
+            setLocalMoves((prev) =>
+              prev.map((m) => (m.ply === evaluation.ply ? { ...m, evaluation } : m))
+            );
             if (evaluation.sacrificeType) soundEngine.playSacrifice(evaluation.sacrificeType);
             else if (evaluation.classification === 'brilliant') soundEngine.playBrilliant();
             else if (evaluation.classification === 'blunder') soundEngine.playBlunder();
@@ -331,8 +337,14 @@ export const GamePage: React.FC = () => {
   const topColor: PlayerColor = orientation === 'w' ? 'b' : 'w';
   const bottomColor: PlayerColor = orientation;
 
-  const evalMeta = shownEval ? CLASSIFICATION_META[shownEval.classification] : null;
   const sacMeta = shownEval?.sacrificeType ? SACRIFICE_META[shownEval.sacrificeType] : null;
+  const boardMoveBadge =
+    shownEval && shownEval.uci.length >= 4
+      ? {
+          square: shownEval.uci.slice(2, 4) as Square,
+          classification: shownEval.classification,
+        }
+      : null;
 
   // Group moves into pairs (1. e4 e5)
   const movePairs: Array<{ num: number; w?: MoveRecord; b?: MoveRecord }> = [];
@@ -351,6 +363,7 @@ export const GamePage: React.FC = () => {
           selectedSquare={selectedSq}
           legalSquares={legalSquares}
           lastMove={lastMove}
+          moveBadge={boardMoveBadge}
           checkSquare={checkSquare}
           showCoordinates={settings.showCoordinates}
           showLegalMoves={settings.showLegalMoves}
@@ -400,40 +413,6 @@ export const GamePage: React.FC = () => {
             {formatClockMs(effectiveClocks[topColor])}
           </div>
         </div>
-
-        {/* Private Move Feedback Toast (Strictly own moves!) */}
-        {shownEval && evalMeta && (
-          <div className="private-eval-banner" style={{ borderColor: evalMeta.color }}>
-            <div
-              style={{
-                minWidth: 38,
-                height: 38,
-                borderRadius: 10,
-                background: evalMeta.bgColor,
-                color: evalMeta.color,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                fontWeight: 800,
-                fontSize: '1.05rem',
-                fontFamily: 'var(--font-mono)',
-              }}
-            >
-              {evalMeta.symbol}
-            </div>
-            <div style={{ minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                <span style={{ fontWeight: 700, color: evalMeta.color, fontSize: '0.9rem' }}>
-                  {evalMeta.label} · {shownEval.san}
-                </span>
-                <span style={{ fontSize: '0.68rem', color: 'var(--text-muted)', display: 'inline-flex', alignItems: 'center', gap: 3 }}>
-                  <Lock size={10} /> Private
-                </span>
-              </div>
-              <div style={{ fontSize: '0.78rem', color: 'var(--text-secondary)' }}>{shownEval.explanation}</div>
-            </div>
-          </div>
-        )}
 
         {/* Sacrifice Cinematic Banner (Non-Pawn Pieces Only!) */}
         {sacMeta && (
@@ -633,17 +612,13 @@ export const GamePage: React.FC = () => {
                 <div className={`move-cell ${pair.w?.ply === moves.length ? 'current' : ''}`}>
                   <span>{pair.w?.san}</span>
                   {pair.w?.evaluation && (
-                    <span style={{ color: CLASSIFICATION_META[pair.w.evaluation.classification].color, fontWeight: 700, fontSize: '0.76rem' }}>
-                      {CLASSIFICATION_META[pair.w.evaluation.classification].symbol}
-                    </span>
+                    <MoveBadge classification={pair.w.evaluation.classification} size={18} />
                   )}
                 </div>
                 <div className={`move-cell ${pair.b?.ply === moves.length ? 'current' : ''}`}>
                   <span>{pair.b?.san || ''}</span>
                   {pair.b?.evaluation && (
-                    <span style={{ color: CLASSIFICATION_META[pair.b.evaluation.classification].color, fontWeight: 700, fontSize: '0.76rem' }}>
-                      {CLASSIFICATION_META[pair.b.evaluation.classification].symbol}
-                    </span>
+                    <MoveBadge classification={pair.b.evaluation.classification} size={18} />
                   )}
                 </div>
               </div>

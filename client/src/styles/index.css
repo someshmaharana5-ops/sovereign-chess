@@ -1,21 +1,21 @@
 :root {
-  --bg-primary: #110e0b;
-  --bg-secondary: #181410;
-  --bg-surface: rgba(28, 22, 17, 0.86);
-  --bg-elevated: rgba(38, 30, 23, 0.94);
-  --border: rgba(200, 138, 85, 0.18);
-  --accent: #d09457;
-  --accent-hover: #e5ad71;
-  --accent-muted: rgba(208, 148, 87, 0.14);
-  --text-primary: #f5efe6;
-  --text-secondary: #c2b3a3;
-  --text-muted: #887867;
-  --hero-glow: radial-gradient(ellipse at 50% 0%, rgba(200, 138, 85, 0.18), transparent 65%);
+  --bg-primary: #16191f;
+  --bg-secondary: #1c2027;
+  --bg-surface: rgba(30, 34, 42, 0.92);
+  --bg-elevated: rgba(37, 42, 52, 0.98);
+  --border: rgba(255, 255, 255, 0.09);
+  --accent: #5ca95e;
+  --accent-hover: #70bf72;
+  --accent-muted: rgba(92, 169, 94, 0.16);
+  --text-primary: #f3f4f6;
+  --text-secondary: #b5bcc8;
+  --text-muted: #7d8594;
+  --hero-glow: radial-gradient(ellipse at 50% 0%, rgba(92, 169, 94, 0.11), transparent 62%);
 
-  --success: #4ade80;
-  --warning: #fbbf24;
-  --danger: #f87171;
-  --info: #60a5fa;
+  --success: #5ca95e;
+  --warning: #f5c52b;
+  --danger: #ee3f2d;
+  --info: #6c94b8;
 
   --radius-sm: 8px;
   --radius-md: 12px;
@@ -619,10 +619,11 @@ input[type='range'].slider::-webkit-slider-thumb {
   .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .game-layout {
     grid-template-columns: 1fr;
-    grid-template-rows: 58vh 42vh;
+    grid-template-rows: 62dvh 38dvh;
+    height: 100dvh;
   }
   .game-sidebar {
-    height: 42vh;
+    height: 38dvh;
     border-left: none;
     border-top: 1px solid var(--border);
   }
@@ -642,6 +643,10 @@ input[type='range'].slider::-webkit-slider-thumb {
   .mobile-topbar { display: flex; }
   .main-content { padding: 18px 14px 48px; }
   .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; }
-  .player-chip { min-width: auto; padding: 7px 10px; gap: 8px; }
-  .clock-box { font-size: 1.05rem; min-width: 78px; padding: 7px 10px; }
+  .board-hud-top, .board-hud-bottom { left: 10px; right: 10px; }
+  .board-hud-top { top: 8px; }
+  .board-hud-bottom { bottom: 8px; }
+  .player-chip { min-width: 0; padding: 6px 9px; gap: 7px; max-width: 68%; }
+  .clock-box { font-size: 0.96rem; min-width: 68px; padding: 6px 9px; }
+  .sacrifice-banner { top: 58px; font-size: 0.74rem; padding: 6px 14px; }
 }

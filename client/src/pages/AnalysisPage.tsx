@@ -15,6 +15,8 @@ import { ChessBoard3D } from '../components/chess3d/ChessBoard3D';
 import { CLASSIFICATION_META, SACRIFICE_META, cpToWinProb } from '@shared/analysis';
 import type { GameAnalysisSummary, PlayerColor } from '@shared/types';
 import { AvatarBadge } from '../components/ui/Badges';
+import { MoveBadge } from '../components/ui/MoveBadge';
+import type { Square } from 'chess.js';
 
 const START_FEN = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
 
@@ -127,6 +129,14 @@ export const AnalysisPage: React.FC = () => {
               orientation={orientation}
               theme={activeTheme}
               lastMove={activeMove ? { from: activeMove.from, to: activeMove.to } : null}
+              moveBadge={
+                activeMove?.evaluation
+                  ? {
+                      square: activeMove.to as Square,
+                      classification: activeMove.evaluation.classification,
+                    }
+                  : null
+              }
               showCoordinates={settings.showCoordinates}
               showLegalMoves={false}
               cameraPreset="classic"
@@ -178,20 +188,11 @@ export const AnalysisPage: React.FC = () => {
           {activeMove?.evaluation && (
             <div
               className="panel panel-pad-sm"
-              style={{ borderColor: CLASSIFICATION_META[activeMove.evaluation.classification].color }}
+              style={{ borderColor: CLASSIFICATION_META[activeMove.evaluation.classification].badgeBg }}
             >
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 6 }}>
-                <span
-                  className="font-mono"
-                  style={{
-                    padding: '4px 10px',
-                    borderRadius: 8,
-                    background: CLASSIFICATION_META[activeMove.evaluation.classification].bgColor,
-                    color: CLASSIFICATION_META[activeMove.evaluation.classification].color,
-                    fontWeight: 700,
-                  }}
-                >
-                  {CLASSIFICATION_META[activeMove.evaluation.classification].symbol}{' '}
+                <MoveBadge classification={activeMove.evaluation.classification} size={26} />
+                <span style={{ fontWeight: 700, color: CLASSIFICATION_META[activeMove.evaluation.classification].color }}>
                   {CLASSIFICATION_META[activeMove.evaluation.classification].label}
                 </span>
                 <span className="font-mono" style={{ fontWeight: 700 }}>{activeMove.san}</span>
@@ -206,7 +207,7 @@ export const AnalysisPage: React.FC = () => {
               </p>
               {activeMove.evaluation.bestMoveSan && activeMove.evaluation.bestMoveSan !== activeMove.san && (
                 <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: 6 }}>
-                  Engine best: <strong className="font-mono" style={{ color: '#4ade80' }}>{activeMove.evaluation.bestMoveSan}</strong>
+                  Engine best: <strong className="font-mono" style={{ color: '#7db84f' }}>{activeMove.evaluation.bestMoveSan}</strong>
                 </div>
               )}
             </div>
@@ -226,9 +227,7 @@ export const AnalysisPage: React.FC = () => {
                     >
                       <span>{m.san}</span>
                       {m.evaluation && (
-                        <span style={{ color: CLASSIFICATION_META[m.evaluation.classification].color, fontWeight: 700, fontSize: '0.75rem' }}>
-                          {CLASSIFICATION_META[m.evaluation.classification].symbol}
-                        </span>
+                        <MoveBadge classification={m.evaluation.classification} size={18} />
                       )}
                     </div>
                   );
@@ -242,9 +241,7 @@ export const AnalysisPage: React.FC = () => {
                     >
                       <span>{m.san}</span>
                       {m.evaluation && (
-                        <span style={{ color: CLASSIFICATION_META[m.evaluation.classification].color, fontWeight: 700, fontSize: '0.75rem' }}>
-                          {CLASSIFICATION_META[m.evaluation.classification].symbol}
-                        </span>
+                        <MoveBadge classification={m.evaluation.classification} size={18} />
                       )}
                     </div>
                   );

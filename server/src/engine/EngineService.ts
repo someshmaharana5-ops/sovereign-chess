@@ -313,11 +313,30 @@ export class EngineService {
       evalAfterCp,
     });
 
-    // Classify into exact 8 tiers
+    // Count legal moves before move for Forced detection
+    let legalCountBefore = 2;
+    try {
+      const beforeChess = new Chess(fenBefore);
+      legalCountBefore = beforeChess.moves().length;
+    } catch {
+      legalCountBefore = 2;
+    }
+
+    // Light opening theory check for Book moves (first 6 plies, top 3 solid opening replies)
+    const BOOK_MOVES = new Set([
+      'e4', 'd4', 'c4', 'Nf3', 'g3', 'e5', 'c5', 'e6', 'c6', 'd5', 'Nf6', 'g6',
+      'Nc3', 'Nc6', 'Bc4', 'Bb5', 'Bb4', 'Be7', 'Be2', 'Bg7', 'd6', 'a6', 'exd5', 'Nxd4', 'O-O',
+    ]);
+    const isBookMove = ply <= 6 && BOOK_MOVES.has(san) && cpLoss <= 35 && Math.abs(evalAfterCp) <= 130;
+
+    // Classify into all 12 Chess.com-style tiers
     let classification: MoveClassification;
     let explanation: string;
 
-    if (sacrificeType && cpLoss <= 60 && evalAfterCp >= -40) {
+    if (legalCountBefore === 1) {
+      classification = 'forced';
+      explanation = `${san} is the only legal move available.`;
+    } else if (sacrificeType && cpLoss <= 60 && evalAfterCp >= -40) {
       classification = 'brilliant';
       const pieceName = sacrificeType.replace('_sacrifice', '');
       const capPiece = pieceName.charAt(0).toUpperCase() + pieceName.slice(1);
@@ -328,6 +347,9 @@ export class EngineService {
     } else if (isEngineBest && gapOverSecond >= 90 && ply >= 4) {
       classification = 'great';
       explanation = `Strong decisive move! ${san} outperformed the second-best option by ${Math.round(gapOverSecond / 10) / 10} pawns.`;
+    } else if (isBookMove) {
+      classification = 'book';
+      explanation = `${san} is a solid theoretical opening move.`;
     } else if (isEngineBest) {
       classification = 'best';
       explanation = `${san} matches Stockfish’s top choice for this position.`;
@@ -337,6 +359,12 @@ export class EngineService {
     } else if (cpLoss <= 60) {
       classification = 'good';
       explanation = `Solid play. ${bestMoveSan ? `${bestMoveSan} was slightly sharper.` : ''}`.trim();
+    } else if ((evalBeforeCp >= 350 || before.isMate) && evalAfterCp <= 120 && !afterChess.isCheckmate()) {
+      classification = 'missed_win';
+      explanation = `You missed a winning chance! ${bestMoveSan ? `${bestMoveSan} kept a crushing advantage.` : ''}`.trim();
+    } else if (gapOverSecond >= 150 && evalBeforeCp >= 80 && cpLoss >= 90 && cpLoss <= 260) {
+      classification = 'miss';
+      explanation = `Missed tactical opportunity. ${bestMoveSan ? `${bestMoveSan} was the stronger continuation.` : ''}`.trim();
     } else if (cpLoss <= 125) {
       classification = 'inaccuracy';
       explanation = `Slight slip (${(cpLoss / 100).toFixed(1)} pawn drop). ${bestMoveSan ? `Consider ${bestMoveSan}.` : ''}`.trim();

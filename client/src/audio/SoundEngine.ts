@@ -158,24 +158,71 @@ class SoundEngineClass {
     src.start(t);
   }
 
-  // ── Core Board Sounds ──
+  private woodThud(opts: { intensity?: number; pitchScale?: number; delay?: number; hollow?: boolean } = {}): void {
+    const ctx = this.ensureContext();
+    if (!ctx) return;
+    const baseGain = this.gainFor('move', 1);
+    if (baseGain <= 0.001) return;
+
+    const jitter = 0.94 + Math.random() * 0.12;
+    const pitch = (opts.pitchScale ?? 1) * jitter;
+    const intensity = opts.intensity ?? 1;
+    const start = ctx.currentTime + (opts.delay ?? 0);
+
+    // 1. Hollow wooden board chamber resonance (primary low body)
+    const body1 = ctx.createOscillator();
+    const g1 = ctx.createGain();
+    const f1 = ctx.createBiquadFilter();
+    body1.type = 'triangle';
+    body1.frequency.setValueAtTime(192 * pitch, start);
+    body1.frequency.exponentialRampToValueAtTime(98 * pitch, start + 0.068);
+    f1.type = 'lowpass';
+    f1.frequency.setValueAtTime(opts.hollow ? 520 : 420, start);
+    g1.gain.setValueAtTime(0.0001, start);
+    g1.gain.linearRampToValueAtTime(baseGain * 0.48 * intensity, start + 0.003);
+    g1.gain.exponentialRampToValueAtTime(0.0001, start + 0.088);
+    body1.connect(f1);
+    f1.connect(g1);
+    g1.connect(ctx.destination);
+    body1.start(start);
+    body1.stop(start + 0.11);
+
+    // 2. Hardwood upper knock mode (gives authentic walnut/boxwood "tock")
+    const body2 = ctx.createOscillator();
+    const g2 = ctx.createGain();
+    body2.type = 'sine';
+    body2.frequency.setValueAtTime(415 * pitch, start);
+    body2.frequency.exponentialRampToValueAtTime(255 * pitch, start + 0.032);
+    g2.gain.setValueAtTime(0.0001, start);
+    g2.gain.linearRampToValueAtTime(baseGain * 0.28 * intensity, start + 0.002);
+    g2.gain.exponentialRampToValueAtTime(0.0001, start + 0.042);
+    body2.connect(g2);
+    g2.connect(ctx.destination);
+    body2.start(start);
+    body2.stop(start + 0.055);
+
+    // 3. Crisp edge contact noise transient (wood meeting wood)
+    this.noiseBurst(0.028, 1280 * pitch, 0.24 * intensity, 'move', opts.delay ?? 0);
+
+    // 4. Tiny warm felt-bottom settle tap ~24ms later
+    this.noiseBurst(0.018, 680 * pitch, 0.085 * intensity, 'move', (opts.delay ?? 0) + 0.024);
+  }
+
+  // ── Core Board Sounds (Realistic Wooden Chessboard) ──
   public playMove(): void {
-    this.tone(175, 0.09, { type: 'triangle', channel: 'move', volume: 0.26, slideTo: 82, attack: 0.004 });
-    this.noiseBurst(0.06, 950, 0.14, 'move');
+    this.woodThud({ intensity: 0.96, pitchScale: 1.0, hollow: true });
   }
 
   public playCapture(): void {
-    this.tone(240, 0.11, { type: 'triangle', channel: 'move', volume: 0.32, slideTo: 70, attack: 0.003 });
-    this.noiseBurst(0.09, 1450, 0.28, 'move');
-    this.tone(520, 0.06, { type: 'sine', channel: 'move', volume: 0.1, delay: 0.015 });
+    // Crisp collision of two weighted wooden pieces followed by solid board set-down
+    this.noiseBurst(0.034, 1980, 0.34, 'move', 0);
+    this.tone(610, 0.032, { type: 'triangle', channel: 'move', volume: 0.16, slideTo: 310, attack: 0.002 });
+    this.woodThud({ intensity: 1.24, pitchScale: 0.92, delay: 0.022, hollow: true });
   }
 
   public playCastle(): void {
-    this.playMove();
-    setTimeout(() => {
-      this.tone(200, 0.09, { type: 'triangle', channel: 'move', volume: 0.24, slideTo: 92, attack: 0.004 });
-      this.noiseBurst(0.06, 1100, 0.15, 'move');
-    }, 110);
+    this.woodThud({ intensity: 0.95, pitchScale: 0.96, hollow: true });
+    this.woodThud({ intensity: 0.88, pitchScale: 1.08, delay: 0.135, hollow: true });
   }
 
   public playPromotion(): void {

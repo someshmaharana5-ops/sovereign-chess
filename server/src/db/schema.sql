@@ -152,7 +152,7 @@ CREATE TABLE IF NOT EXISTS move_evaluations (
   owner_user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
   color CHAR(1) NOT NULL CHECK (color IN ('w', 'b')),
   classification VARCHAR(20) NOT NULL CHECK (classification IN (
-    'brilliant', 'great', 'best', 'excellent', 'good', 'inaccuracy', 'mistake', 'blunder'
+    'brilliant', 'great', 'best', 'excellent', 'good', 'book', 'forced', 'inaccuracy', 'mistake', 'miss', 'missed_win', 'blunder'
   )),
   eval_before_cp INTEGER NOT NULL,
   eval_after_cp INTEGER NOT NULL,

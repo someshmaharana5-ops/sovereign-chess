@@ -32,7 +32,7 @@ export const RANK_TIERS: RankTier[] = [
     minPoints: 0,
     maxPoints: 99,
     themeId: 'bronze',
-    themeName: 'Ancient Kingdom',
+    themeName: 'Classic Wood',
     color: '#c88a55',
     accent: '#e0a96d',
     badgeGlow: 'rgba(200, 138, 85, 0.35)',

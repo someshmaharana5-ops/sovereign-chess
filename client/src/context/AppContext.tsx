@@ -251,7 +251,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       const ev = payload.evaluation;
       setPrivateEval(ev);
       if (evalTimerRef.current) clearTimeout(evalTimerRef.current);
-      evalTimerRef.current = setTimeout(() => setPrivateEval(null), 4200);
+      evalTimerRef.current = setTimeout(() => setPrivateEval(null), 12_000);
 
       if (ev.sacrificeType) {
         soundEngine.playSacrifice(ev.sacrificeType);
